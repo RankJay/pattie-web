@@ -1,36 +1,29 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Copy } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 interface CopyButtonProps {
   value: string;
-  label?: string;
   className?: string;
 }
 
-export function CopyButton({ value, label, className }: CopyButtonProps) {
+export function CopyButton({ value, className }: CopyButtonProps) {
+  const [state, setState] = useState("Copy");
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success("Copied to clipboard");
+      setState("Copied");
     } catch {
-      toast.error("Couldn't copy. Select the text instead.");
+      setState("Select it instead");
     }
+
+    setTimeout(() => setState("Copy"), 1800);
   };
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size={label ? "sm" : "icon-sm"}
-      className={className}
-      aria-label={label ? undefined : `Copy ${value}`}
-      onClick={copy}
-    >
-      <Copy className="size-4" aria-hidden="true" />
-      {label}
-    </Button>
+    <button type="button" onClick={copy} className={className}>
+      <span aria-live="polite">{state}</span>
+    </button>
   );
 }

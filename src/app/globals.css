@@ -1,112 +1,483 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-/* Paper (light) palette, for reverting: background #fbf6ec foreground #2b1a12 card #fffdf8 card-foreground #2b1a12 popover #fffdf8 popover-foreground #2b1a12 primary #3b2418 primary-foreground #fff1d6 secondary #fffdf8 secondary-foreground #2b1a12 muted #f0e6d2 muted-foreground #6b5848 accent #f0e6d2 accent-foreground #2b1a12 border #e4d9c6 input #e4d9c6 ring #8a4f00 amber-ink #8a4f00 dim #9c8f82 code #1f140e code-foreground #f3ece2 code-muted #a39a90 */
+/* The colours of the reels: paper, a tomato room, a green desk at night. */
 @theme {
-  --color-background: #0b0a0a;
-  --color-foreground: #f3ece2;
-  --color-card: #151312;
-  --color-card-foreground: #f3ece2;
-  --color-popover: #151312;
-  --color-popover-foreground: #f3ece2;
-  --color-primary: #e9a64e;
-  --color-primary-foreground: #0b0a0a;
-  --color-secondary: #151312;
-  --color-secondary-foreground: #f3ece2;
-  --color-muted: #1c1917;
-  --color-muted-foreground: #a39a90;
-  --color-accent: #2a2523;
-  --color-accent-foreground: #f3ece2;
-  --color-border: #2a2523;
-  --color-input: #2a2523;
-  --color-ring: #e9a64e;
-
-  --color-amber: #e9a64e;
-  --color-amber-ink: #e9a64e;
-  --color-brown: #3b2418;
+  --color-*: initial;
+  --color-paper: #f3e6ca;
+  --color-paper-deep: #e6d3ac;
+  --color-ink: #2a1810;
+  --color-ink-soft: #6a4c38;
+  --color-tomato: #cc3a1c;
+  --color-tomato-deep: #a82c13;
   --color-cream: #fff1d6;
-  --color-dim: #6b635c;
-  --color-code: #0f0d0c;
-  --color-code-foreground: #f3ece2;
-  --color-code-muted: #a39a90;
-  --color-slab-top: #f9f1e0;
-  --color-slab-left: #e3d1b0;
-  --color-slab-right: #cdb78f;
-  --color-slab-amber-left: #c98532;
-  --color-slab-amber-right: #a8691c;
-  --color-cube-top: #3c2418;
-  --color-cube-left: #2c1a12;
-  --color-cube-right: #1f120b;
-
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-4xl: 0;
+  --color-desk: #0b2a21;
+  --color-desk-light: #1b5043;
+  --color-beam: #d9d9a0;
+  --color-cheese: #ffb52b;
+  --color-lettuce: #a9cf5a;
+  --color-bun: #e9a64e;
+  --color-white: #fffaf0;
 }
 
+/* Phones whose browser bars leave little height. */
+@custom-variant short (@media (max-width: 63.99rem) and (max-height: 44rem));
+
 @theme inline {
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @utility container-x {
-  @apply mx-auto w-full max-w-360 px-5 sm:px-8 lg:px-16;
+  @apply mx-auto w-full max-w-360 px-5 sm:px-8 lg:px-14;
 }
 
-@utility eyebrow {
-  @apply text-muted-foreground font-mono text-[13px] tracking-[0.15em] uppercase;
+/* Archivo at its widest and heaviest, the lettering of every reel. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
-@utility title-xl {
-  @apply font-display text-foreground text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl lg:text-5xl;
+@utility big {
+  @apply display;
+  font-size: clamp(2.5rem, 5.6vw, 5.5rem);
 }
 
-@utility status-row {
-  @apply border-border flex items-center gap-3 border-b px-5 py-3.5 last:border-b-0 sm:px-6;
+@utility grain {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url("/stage/paper.webp") 0 0 / 256px;
+    pointer-events: none;
+  }
+}
+
+/*
+ * A pinned scene in two sheets, with the 3D canvas (z-10) between them. What the burger stands on
+ * goes below. Words and controls go above, where neither it nor its shadow can cover them.
+ */
+@utility layer-below {
+  @apply sticky top-0 h-svh overflow-clip [grid-area:1/1];
+}
+
+@utility layer-above {
+  @apply sticky top-0 z-20 h-svh overflow-clip [grid-area:1/1];
+}
+
+@utility button {
+  @apply inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold whitespace-nowrap transition-transform duration-200 active:scale-96;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
 }
 
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop {
-    border-color: var(--color-border);
-  }
-
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    background: var(--color-paper);
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-paper text-ink font-sans;
+    font-stretch: 100%;
+    overflow-x: clip;
   }
 
-  a:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--color-amber);
-    color: var(--color-brown);
+    background: var(--color-cheese);
+    color: var(--color-ink);
   }
 }
 
-@keyframes flow-em {
-  to {
-    background-position: 0 0.6em;
+/*
+ * Scenes. The director (src/stage/director.ts) tells the elements marked data-driven three numbers
+ * about their scene: --in, how far it has come up from the bottom of the window, --p, how much of it
+ * has been scrolled through, and --out, how far its end has come up. The fallbacks below are the poses you see without JavaScript.
+ *
+ * They do not inherit. If they did, every frame of scrolling would restyle everything in the scene.
+ */
+@property --in {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --p {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --out {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Worked out from --p. As real numbers they stop changing once an element has arrived. */
+@property --k {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --lit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer components {
+  .hero {
+    --burger: min(50svh, 80vw, 34rem);
+    --word: min(21vw, 31svh);
+    --gap: calc(var(--burger) * 0.46);
+    --slide: 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+
+    @media (min-width: 64rem) {
+      --burger: 38svh;
+      --gap: calc(var(--burger) * 0.5);
+    }
+
+    /* From here on the words stand beside the photo, so it has to leave them room. */
+    @media (min-width: 80rem) {
+      --burger: min(46svh, 27vw, 36rem);
+    }
+  }
+
+  .photo-half {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 50%;
+    transition: transform var(--slide);
+  }
+
+  .photo-half > .photo-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    box-shadow: 0 14px 30px rgb(42 24 16 / 0.28);
+  }
+
+  .photo-half > .photo-line {
+    position: absolute;
+    inset: -13px;
+    border: 1.5px solid var(--color-ink);
+    animation: draw 1s 0.1s ease-out both;
+  }
+
+  .photo-left,
+  .photo-left > * {
+    border-radius: 999px 0 0 999px;
+  }
+
+  .photo-right,
+  .photo-right > * {
+    border-radius: 0 999px 999px 0;
+  }
+
+  .photo-left {
+    left: 0;
+    /* Tucked under the other half, so no paper shows through where they meet. */
+    width: calc(50% + 1px);
+
+    > .photo-line {
+      right: 0;
+      border-right: 0;
+    }
+  }
+
+  .photo-right {
+    right: 0;
+
+    > .photo-line {
+      left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* While the photo is whole, neither half may cast its shadow on the other. */
+  html:not([data-open]) {
+    .photo-left > .photo-frame {
+      clip-path: inset(-4rem 0 -4rem -4rem);
+    }
+
+    .photo-right > .photo-frame {
+      clip-path: inset(-4rem -4rem -4rem 0);
+    }
+  }
+
+  .photo-threads {
+    position: absolute;
+    inset: 0;
+    width: calc(var(--gap) * 2);
+    height: 100%;
+    left: 50%;
+    margin-left: calc(var(--gap) * -1);
+    transform: scaleX(0);
+    transition: transform var(--slide);
+  }
+
+  .hero-still {
+    opacity: 0;
+    transform: scale(0.45);
+    transition:
+      opacity 0.2s,
+      transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html[data-open] {
+    .photo-left {
+      transform: translateX(calc(-1 * var(--gap) - var(--p, 0) * 45vw));
+    }
+
+    .photo-right {
+      transform: translateX(calc(var(--gap) + var(--p, 0) * 45vw));
+    }
+
+    .photo-threads {
+      transform: scaleX(1);
+    }
+
+    .hero-still {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  html[data-live] .hero-still {
+    visibility: hidden;
+  }
+
+  /* Without WebGL, pictures take the places the 3D burger and bell would have had. */
+  html[data-flat] {
+    [data-scene]:not(.hero) [data-anchor] {
+      background: url("/stage/burger.webp") center / contain no-repeat;
+    }
+
+    [data-bell] {
+      border-bottom: 0.5rem solid var(--color-ink);
+      border-radius: 50% 50% 8% 8% / 90% 90% 8% 8%;
+      background: radial-gradient(circle at 35% 30%, var(--color-cream), var(--color-bun) 45%);
+      scale: 0.8 0.6;
+    }
+  }
+
+  /* The round room opens from behind the burger, and later closes into a coaster. */
+  .room {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--coaster);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
+  .room-opens {
+    scale: calc(clamp(0, var(--in, 1) * 1.6 - 0.6, 1) + 9 * clamp(0, var(--p, 0.5) * 9, 1));
+  }
+
+  .room-closes {
+    scale: calc(1 + 9 * clamp(0, 1 - var(--p, 0.5) * 4.5, 1));
+  }
+
+  .after-open {
+    opacity: clamp(0, var(--p, 0.5) * 16 - 1, 1);
+  }
+
+  /* One line of code per layer. --i is the line's place, counted from 0. */
+  .code-line {
+    --start: calc(0.14 + 0.12 * var(--i));
+    --on: calc(
+      clamp(0, (var(--p, 1) - var(--start)) * 40, 1) -
+        clamp(0, (var(--p, 1) - var(--start) - 0.12) * 40, 1) +
+        clamp(0, (var(--p, 1) - 0.74) * 20, 1)
+    );
+    opacity: calc(0.6 + 0.4 * var(--on));
+    translate: calc(var(--on) * 0.5rem) 0;
+  }
+
+  .code-note {
+    opacity: var(--on);
+  }
+
+  /* The burger is off to the next scene by now, and on a phone its way there crosses these words. */
+  @media (max-width: 63.99rem) {
+    .leaves {
+      opacity: clamp(0, 1.15 - var(--out, 0) * 5, 1);
+    }
+  }
+
+  .device-list {
+    --k: clamp(0, (var(--p, 1) - 0.8) * 10, 1);
+    opacity: calc(var(--k) * clamp(0, 1.15 - var(--out, 0) * 5, 1));
+    translate: 0 calc((1 - var(--k)) * 2.5rem);
+  }
+
+  /* The finished burger steps back so the device list has room under it. */
+  @media (min-width: 64rem) {
+    .makes-room {
+      bottom: calc(27% * clamp(0, (var(--p, 1) - 0.74) * 9, 1));
+    }
+
+    /* Labels hang off its right side while it is open. Closed, it leaves that side for the words. */
+    .steps-aside {
+      right: calc(17vw - 9vw * clamp(0, (var(--p, 1) - 0.64) * 8, 1));
+    }
+  }
+
+  /* Only the 3D burger knows where its layers are. */
+  html:not([data-live]) .topping {
+    visibility: hidden;
+  }
+
+  .topping {
+    --start: calc(0.12 + 0.1 * var(--i));
+    opacity: calc(
+      clamp(0, (var(--p, 1) - var(--start)) * 30, 1) * clamp(0, (0.68 - var(--p, 1)) * 24, 1)
+    );
+  }
+
+  .before-keep {
+    opacity: clamp(0, (0.7 - var(--p, 1)) * 20, 1);
+  }
+
+  .keep {
+    --k: clamp(0, (var(--p, 1) - 0.685) * 16, 1);
+    opacity: var(--k);
+    scale: calc(0.86 + 0.14 * var(--k));
+  }
+
+  .beam {
+    clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0);
+    background: linear-gradient(to top, rgb(217 217 160 / 0), var(--color-beam) 38%);
+    opacity: clamp(0, var(--p, 1) * 9 - 1.6, 1);
+  }
+
+  .after-beam {
+    opacity: clamp(0, var(--p, 1) * 9 - 2.2, 1);
+  }
+
+  .caret {
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  .sweep {
+    transform: translate(-50%, -50%) rotate(calc(-70deg + 400deg * clamp(0, var(--p, 1) * 1.15, 1)));
+    opacity: calc(clamp(0, var(--p, 0) * 12, 1) * clamp(0, (0.92 - var(--p, 1)) * 12, 1));
+  }
+
+  .sweep::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(50% 50%, 27% 0, 73% 0);
+    background: radial-gradient(closest-side, rgb(217 217 160 / 0.42), rgb(217 217 160 / 0.05) 90%);
+  }
+
+  .app-window {
+    --lit: clamp(0, (var(--p, 1) - var(--at)) * 16, 1);
+    --mix: calc(var(--lit) * 100%);
+    --body: color-mix(in oklab, var(--hue) var(--mix), #1b5043);
+    --mark: color-mix(in oklab, #2a1810 var(--mix), #143d32);
+    --red: color-mix(in oklab, #d9482b var(--mix), #143d32);
+    scale: calc(0.96 + 0.04 * var(--lit));
+  }
+
+  .falling {
+    transition:
+      transform 0.75s cubic-bezier(0.5, 0, 0.9, 0.6) var(--wait),
+      opacity 0.1s linear calc(var(--wait) + 0.7s);
+  }
+
+  .vanishing {
+    transition: transform 0.22s ease-in var(--wait);
+  }
+
+  [data-closed] {
+    .falling {
+      transform: translate(var(--drift), 60vh) rotate(var(--roll));
+      opacity: 0;
+    }
+
+    .vanishing {
+      transform: scale(0);
+    }
+  }
+
+  .receipt {
+    --tooth: 14px;
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51%
+        repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+        var(--tooth) 51% repeat-x;
+  }
+
+  .leader {
+    flex: 1;
+    border-bottom: 2px dotted currentColor;
+    opacity: 0.45;
+    translate: 0 -0.3em;
+  }
+
+  .faq > summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .faq > summary > i {
+    transition: rotate 0.25s;
+  }
+
+  .faq[open] > summary > i {
+    rotate: 45deg;
   }
 }
 
-@keyframes flow {
-  to {
-    background-position: 0 12px;
+@keyframes draw {
+  from {
+    clip-path: inset(0 0 100% 0);
   }
+
+  to {
+    clip-path: inset(-2px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Pinned scenes are taller than the window; what they show stays put while you scroll through. */
+@utility scene-tall-* {
+  height: calc(--value(integer) * 1svh);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -114,7 +485,14 @@
     scroll-behavior: auto;
   }
 
-  [class*="animate-[flow"] {
+  *,
+  ::before,
+  ::after {
     animation: none !important;
+    transition: none !important;
+  }
+
+  [data-pinned] {
+    height: 100svh;
   }
 }

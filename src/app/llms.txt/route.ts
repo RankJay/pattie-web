@@ -1,4 +1,4 @@
-import { links, siteConfig } from "@/lib/constants";
+import { frameworks, links, siteConfig } from "@/lib/constants";
 
 const body = `# ${siteConfig.name}
 
@@ -6,35 +6,47 @@ const body = `# ${siteConfig.name}
 
 Pattie lets an app create named virtual microphones and speakers (Devices) from code. Other apps list a Device as ordinary audio hardware. Dropping the Device, closing the app or crashing removes it.
 
+## Install (0.3.1)
+- Rust: cargo add pattie
+- Python 3.14+: pip install pattie
+- Node.js 22.12+ and Electron: npm install @pattie/pattie
+
+## Rust
+let mic = Device::builder()
+    .name("Agent Mic")
+    .kind(Kind::Microphone)
+    .format(48_000, 1)
+    .create()?;
+let mut tx = mic.writer()?;
+tx.write(&samples)?;
+
 ## What an agent can do with it
-- Give an AI voice agent a microphone that Zoom or any app that lists audio devices can pick.
-- Stop a reply mid-sentence: Playout.interrupt() returns how much of it was heard.
-- Read what other apps play into a virtual speaker.
+- Speak into a call through a microphone the meeting app can pick, and hear the call through a speaker.
+- Stop a reply mid-word: Playout.interrupt() returns which reply was cut and how many milliseconds of it were heard.
 
-## Components
-- Rust SDK and the pattie-cli tool
-- Python binding (Python 3.14 and newer)
-- Pipecat transport (built and tested against the SDK)
-- Windows 11 driver and a Linux backend (PipeWire, no driver)
+## Framework integrations (install from the repository for now)
+${frameworks.map(({ name, href }) => `- ${name}: ${href}`).join("\n")}
 
-## Facts you can rely on
-- Added latency on the same Windows 11 VM, one run: about 40 ms on the mic and 28 ms on the speaker, against about 109 ms for VB-CABLE at its defaults.
-- A two-minute Zoom test call had 0 Gap and 0 Overflow in both directions.
-- Up to 8 Devices on a machine, 44.1, 48 or 96 kHz, 1 to 8 channels.
+## Platforms
+- Linux: works today through PipeWire. No driver.
+- Windows 11: works in a test VM. The driver does not load on an ordinary PC yet; it is coming soon.
+- macOS: not supported.
+
+## Measured in a VMware Windows 11 guest
+- Added latency: about 18 ms on the speaker and 40 ms on the mic, against about 109 ms for VB-CABLE on the same VM.
+- Zoom test call: 0 dropouts. One hour of streaming: no drift. CPU per stream: under 0.2% of one core.
+- 32 Devices from 32 apps at once.
 
 ## Limits
-- Nothing is published on crates.io or PyPI yet. Use the SDK from the repository.
-- Zoom is the only consumer app run end to end.
-- On Windows, load the driver in a test VM first. Installing it is a one-time admin step.
-- Node, C, Swift and macOS are not built.
-
-## Prompt to give your coding agent
-Read ${links.readme}. Then add a virtual microphone named "Agent Mic" to this Rust app using the Pattie SDK from that repository (it is not on crates.io yet), and write a 440 Hz test tone to it. On Windows, test in a VM first.
+- 32 Devices at once, at 44.1, 48 or 96 kHz, 1 to 8 channels.
+- No loopback devices, no volume or mute, no C or Swift.
 
 ## Links
 - README: ${links.readme}
-- Source: ${links.github}
-- Community: ${links.discord}
+- Python: ${links.python}
+- Node.js: ${links.node}
+- An agent in a Teams meeting: ${links.teamsAgent}
+- License: Apache 2.0, ${links.license}
 `;
 
 export function GET() {

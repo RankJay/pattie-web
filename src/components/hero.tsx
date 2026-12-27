@@ -1,88 +1,97 @@
-import { Section } from "@/components/section";
-import { ButtonLink, SmartLink } from "@/components/smart-link";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardHeader } from "@/components/ui/card";
-import { links } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import { Install } from "@/components/install";
+import { Listen } from "@/components/listen";
+import { Spinner } from "@/components/spinner";
+import Image from "next/image";
 
-const benchmarkScaleMs = 143;
-
-const benchmark = [
-  { label: "pattie speaker", ms: 28, highlight: true },
-  { label: "pattie mic", ms: 40, highlight: true },
-  { label: "VB-CABLE", ms: 109, highlight: false },
-];
-
-function HeroCopy() {
+function PhotoHalf({ side }: { side: "left" | "right" }) {
   return (
-    <div className="flex min-w-0 flex-col gap-7">
-      <Badge variant="outline">v0 · Windows + Linux · pre-release</Badge>
-      <h1 className="font-display text-foreground text-4xl leading-[1.02] font-extrabold tracking-[-0.055em] sm:text-5xl lg:text-[60px]">
-        Virtual audio devices, <span className="text-amber-ink">created from code.</span>
-      </h1>
-      <p className="text-muted-foreground max-w-xl text-lg leading-normal lg:text-[19px]">
-        Your app creates a named microphone or speaker. Other apps list it like ordinary hardware.
-        One call creates it, one call drops it, and your users never install a virtual cable.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink href={links.readme} variant="default">
-          Read the README
-        </ButtonLink>
-        <ButtonLink href={links.discord} variant="secondary">
-          Join the Discord
-        </ButtonLink>
+    <div data-driven className={`photo-half photo-${side}`}>
+      <div className="photo-frame">
+        <div className={`absolute inset-y-0 w-[200%] ${side === "left" ? "left-0" : "right-0"}`}>
+          <Image
+            src="/stage/microphone.webp"
+            alt=""
+            fill
+            preload
+            sizes="320px"
+            className="object-cover"
+          />
+        </div>
       </div>
+      <div className="photo-line" />
     </div>
   );
 }
 
-function HeroProof() {
-  return (
-    <Card className="min-w-0 gap-5 p-5 sm:p-8">
-      <CardHeader>
-        <p className="font-display text-foreground text-xl font-bold">
-          Added latency on the same Windows 11 VM
-        </p>
-        <CardDescription>milliseconds · lower is better</CardDescription>
-      </CardHeader>
-      {benchmark.map((row) => (
-        <div
-          key={row.label}
-          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[8.75rem_1fr_5rem]"
-        >
-          <span className="text-foreground font-mono text-sm">{row.label}</span>
-          <div className="border-border bg-muted order-3 col-span-2 h-7 border sm:order-none sm:col-span-1">
-            <div
-              className={cn("h-full", row.highlight ? "bg-amber" : "bg-dim")}
-              style={{ width: `${(row.ms / benchmarkScaleMs) * 100}%` }}
-            />
-          </div>
-          <span
-            className={cn(
-              "font-mono text-lg font-bold",
-              row.highlight ? "text-amber-ink" : "text-muted-foreground",
-            )}
-          >
-            {row.ms} ms
-          </span>
-        </div>
-      ))}
-      <p className="text-muted-foreground font-mono text-[11px] leading-normal">
-        One run per row on a VMware guest, VB-CABLE at its defaults. Our goal is under 10 ms;
-        Windows' default engine period sets today's floor.{" "}
-        <SmartLink href={links.method} className="text-foreground underline underline-offset-4">
-          Method and raw output
-        </SmartLink>
-      </p>
-    </Card>
-  );
-}
-
+/** Opens like every reel: an ordinary photo of a microphone, and a burger inside. */
 export function Hero() {
   return (
-    <Section className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:pt-22 lg:pb-24">
-      <HeroCopy />
-      <HeroProof />
-    </Section>
+    <section
+      id="top"
+      data-scene="hero"
+      className="hero grain bg-paper relative flex min-h-svh flex-col overflow-clip pb-6 lg:min-h-160 lg:pb-9 xl:h-svh"
+    >
+      <h1 className="relative pt-22 text-center lg:pt-24">
+        <span className="text-ink-soft mx-auto block max-w-[22ch] text-xl leading-tight font-medium sm:max-w-none sm:text-2xl">
+          Your AI agent doesn't need a better voice. It needs a
+        </span>{" "}
+        <span className="display mt-1 block leading-[0.86]" style={{ fontSize: "var(--word)" }}>
+          Pattie
+        </span>
+      </h1>
+      <div
+        className="relative mx-auto mt-1 shrink-0 lg:-mt-[1svh]"
+        style={{ width: "var(--burger)", height: "calc(var(--burger) * 0.98)" }}
+      >
+        <div
+          className="absolute inset-y-[4%] left-1/2 aspect-[1.32/2.1] -translate-x-1/2"
+          aria-hidden="true"
+        >
+          <svg
+            className="photo-threads"
+            viewBox="-100 -100 200 200"
+            preserveAspectRatio="none"
+            stroke="var(--color-ink)"
+          >
+            <path
+              d="M0 0L-100-99M0 0L-100 99M0 0L100-99M0 0L100 99M-100 0H100"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <PhotoHalf side="left" />
+          <PhotoHalf side="right" />
+        </div>
+        <Image
+          src="/stage/burger.webp"
+          alt="A burger whose patty has the bars of a sound meter on it: the Pattie logo, made real."
+          fill
+          loading="eager"
+          sizes="34rem"
+          className="hero-still object-contain"
+        />
+        <Spinner />
+      </div>
+      <div className="container-x relative mt-5 grid max-w-none! gap-6 lg:grid-cols-[19rem_18rem] lg:items-end lg:justify-between xl:absolute xl:inset-x-0 xl:bottom-9 xl:mt-0">
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-lg leading-snug font-medium">
+            Pattie lets any app create its own microphone or speaker in a few lines of code. Zoom
+            and Teams list it like real hardware.
+          </p>
+          <div className="flex items-center gap-4">
+            <Listen />
+            <p className="text-ink-soft max-w-36 text-[13px] leading-tight">
+              Recorded through a microphone that doesn't exist.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <Install />
+          <p className="text-ink-soft text-[13px]">
+            Open source. Works on Linux today, Windows is coming soon.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

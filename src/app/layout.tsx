@@ -1,21 +1,15 @@
 import "./globals.css";
 
-import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/lib/constants";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["700", "800"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -48,19 +42,22 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "dark",
-  themeColor: "#0b0a0a",
+  colorScheme: "light",
+  themeColor: "#f3e6ca",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable} antialiased`}>
+      <body>
+        <noscript>
+          <style>
+            {
+              ".photo-half,.photo-threads{display:none}.hero-still{opacity:1!important;transform:none!important}"
+            }
+          </style>
+        </noscript>
         {children}
-        <Toaster />
         <Analytics />
         <SpeedInsights />
       </body>
